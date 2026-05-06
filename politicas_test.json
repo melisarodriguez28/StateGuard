@@ -1,0 +1,112 @@
+{
+  "hechos": [
+    "es_admin(juan)",
+    "tiene_token(juan)",
+    "es_auditor(maria)",
+    "tiene_token(maria)",
+    "es_operador(carlos)",
+    "recurso_disponible(servidor_central)",
+    "recurso_disponible(base_datos)",
+    "recurso_disponible(logs_sistema)",
+    "es_sensible(base_datos)",
+    "horario_laboral(activo)"
+  ],
+  "reglas": [
+    {
+      "id": "R1",
+      "descripcion": "Un admin con token puede acceder a cualquier recurso disponible",
+      "cabeza": "puede_acceder(Usuario, Recurso)",
+      "cuerpo": [
+        "es_admin(Usuario)",
+        "tiene_token(Usuario)",
+        "recurso_disponible(Recurso)"
+      ]
+    },
+    {
+      "id": "R2",
+      "descripcion": "Un auditor puede acceder a los logs en horario laboral",
+      "cabeza": "puede_acceder(Usuario, logs_sistema)",
+      "cuerpo": [
+        "es_auditor(Usuario)",
+        "tiene_token(Usuario)",
+        "horario_laboral(activo)"
+      ]
+    },
+    {
+      "id": "R3",
+      "descripcion": "REDUNDANTE: Un admin con token puede acceder (igual que R1, deberia detectarse)",
+      "cabeza": "puede_acceder(Usuario, Recurso)",
+      "cuerpo": [
+        "es_admin(Usuario)",
+        "tiene_token(Usuario)",
+        "recurso_disponible(Recurso)"
+      ]
+    },
+    {
+      "id": "R4",
+      "descripcion": "Un admin es tambien empleado de confianza",
+      "cabeza": "empleado_confianza(Usuario)",
+      "cuerpo": [
+        "es_admin(Usuario)"
+      ]
+    },
+    {
+      "id": "R5",
+      "descripcion": "Un auditor es tambien empleado de confianza",
+      "cabeza": "empleado_confianza(Usuario)",
+      "cuerpo": [
+        "es_auditor(Usuario)"
+      ]
+    },
+    {
+      "id": "R6",
+      "descripcion": "Un empleado de confianza puede acceder a los logs",
+      "cabeza": "puede_acceder(Usuario, logs_sistema)",
+      "cuerpo": [
+        "empleado_confianza(Usuario)",
+        "tiene_token(Usuario)",
+        "horario_laboral(activo)"
+      ]
+    },
+    {
+      "id": "R7",
+      "descripcion": "CONTRADICTORIA con R1: bloquea acceso a base de datos para admins (brecha)",
+      "cabeza": "puede_acceder(Usuario, base_datos)",
+      "cuerpo": [
+        "es_admin(Usuario)",
+        "tiene_token(Usuario)",
+        "recurso_disponible(base_datos)"
+      ]
+    },
+    {
+      "id": "R8",
+      "descripcion": "Un operador puede acceder a recursos no sensibles",
+      "cabeza": "puede_acceder(Usuario, Recurso)",
+      "cuerpo": [
+        "es_operador(Usuario)",
+        "tiene_token(Usuario)",
+        "recurso_disponible(Recurso)",
+        "horario_laboral(activo)"
+      ]
+    },
+    {
+      "id": "R9",
+      "descripcion": "Todo empleado de confianza con token tiene acceso verificado",
+      "cabeza": "acceso_verificado(Usuario)",
+      "cuerpo": [
+        "empleado_confianza(Usuario)",
+        "tiene_token(Usuario)"
+      ]
+    },
+    {
+      "id": "R10",
+      "descripcion": "REDUNDANTE con R6: auditor con token puede acceder a logs (cubierto por R2)",
+      "cabeza": "puede_acceder(Usuario, logs_sistema)",
+      "cuerpo": [
+        "es_auditor(Usuario)",
+        "tiene_token(Usuario)",
+        "horario_laboral(activo)"
+      ]
+    }
+  ]
+}
